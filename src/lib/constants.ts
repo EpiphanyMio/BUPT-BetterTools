@@ -16,7 +16,7 @@ export const EDITOR_TOOL_PREFIX = 'editor:' // 编辑弹窗里的工具行
 // 所以往清单里加新工具，已经在用的浏览器不会自动看到。
 // 有了它，应用启动时就能发现"本地记的是第 1 版、现在是第 2 版"，
 // 从而把新增的工具自动补进去（见 useTools 里的自动补充逻辑）。
-export const SEED_VERSION = 2
+export const SEED_VERSION = 3
 
 // 「某处直接改了浏览器本地数据」的广播事件名。
 //

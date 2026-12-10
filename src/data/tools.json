@@ -262,5 +262,85 @@
     "description": "OpenAI API 平台，管理密钥与用量",
     "category": "AI",
     "icon": "🤖"
+  },
+  {
+    "id": "react-bits",
+    "name": "React Bits",
+    "url": "https://reactbits.dev/",
+    "description": "React 文字动效、交互组件与动态背景",
+    "category": "设计素材",
+    "icon": "✨"
+  },
+  {
+    "id": "21st-dev",
+    "name": "21st.dev",
+    "url": "https://21st.dev/",
+    "description": "查找可复用的 React UI 组件与模板",
+    "category": "设计素材",
+    "icon": "🧩"
+  },
+  {
+    "id": "landing-love",
+    "name": "Landing Love",
+    "url": "https://www.landing.love/",
+    "description": "参考落地页的滚动动画、过渡与交互节奏",
+    "category": "设计素材",
+    "icon": "🎬"
+  },
+  {
+    "id": "landbook",
+    "name": "Landbook",
+    "url": "https://land-book.com/",
+    "description": "按行业与风格浏览网页设计案例",
+    "category": "设计素材",
+    "icon": "📚"
+  },
+  {
+    "id": "awwwards",
+    "name": "Awwwards",
+    "url": "https://www.awwwards.com/",
+    "description": "浏览获奖网页，参考创意与交互设计",
+    "category": "设计素材",
+    "icon": "🏆"
+  },
+  {
+    "id": "one-page-love",
+    "name": "One Page Love",
+    "url": "https://onepagelove.com/",
+    "description": "参考单页网站的布局、排版与留白",
+    "category": "设计素材",
+    "icon": "📄"
+  },
+  {
+    "id": "lapa-ninja",
+    "name": "Lapa Ninja",
+    "url": "https://www.lapa.ninja/",
+    "description": "精选落地页，适合找配色与构图灵感",
+    "category": "设计素材",
+    "icon": "🎨"
+  },
+  {
+    "id": "siteinspire",
+    "name": "Siteinspire",
+    "url": "https://www.siteinspire.com/",
+    "description": "按类型和风格浏览精选网站设计",
+    "category": "设计素材",
+    "icon": "🖼️"
+  },
+  {
+    "id": "taste-skill",
+    "name": "Taste Skill",
+    "url": "https://github.com/Leonxlnx/taste-skill",
+    "description": "前端视觉方向、图像参考与浏览器效果检查",
+    "category": "设计素材",
+    "icon": "🧭"
+  },
+  {
+    "id": "impeccable",
+    "name": "Impeccable",
+    "url": "https://github.com/pbakaus/impeccable",
+    "description": "前端界面设计评审、审查与细节打磨",
+    "category": "设计素材",
+    "icon": "🔎"
   }
 ]

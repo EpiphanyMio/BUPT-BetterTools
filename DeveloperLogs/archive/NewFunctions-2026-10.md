@@ -25,6 +25,48 @@
 18. 2026-10-10 10:36 · 工具卡片拖动排序
 19. 2026-10-10 10:15–10:19 · 小改动合并：新增「教务」分组 +「学习」加入洛谷
 20. 2026-10-19 14:37 · 修复卡片「详情/收藏」按钮压住备注文字
+21. 2026-10-19 14:55 · 文件管理上云：R2 存内容 + D1 存目录树 + 公开分享链接
+
+---
+
+## 2026-10-19 14:55 · 文件管理上云：R2 存内容 + D1 存目录树 + 公开分享链接
+
+文件管理从「只存在这台电脑的浏览器里」变成「登录后自动同步到云端」，并支持给单个文件生成公开分享链接。换设备登录同一账号能看到全部文件和目录；断网时照常新建 / 改名 / 移动 / 删除，联网后自动补传。
+
+### 三层各管什么
+
+| 层 | 存什么 | 为什么 |
+| --- | --- | --- |
+| R2（`bupt-bettertools-files`） | 文件内容（二进制），key = `u/{userId}/{nodeId}` | 出站流量免费、容量够，二进制不该塞进数据库 |
+| D1（`file_nodes` / `file_usage` / `file_shares`） | 目录树名册、每人已用字节、分享 token | 目录树不放进快照：快照是整包 256KB 覆盖，改一个文件名要重传全部 |
+| IndexedDB | 本机缓存 + 待上传队列（`outbox`） | 离线优先，本地永远先落盘，云端只是"稍后传一份" |
+
+桶**不公开**：读、写、删都过 `/api/files/*`，鉴权复用现有会话令牌。
+
+### 同步怎么做
+
+- 写操作先写 IndexedDB，再往 `outbox` 排一条；`online` / 页面活动时按顺序推。
+- 拉取是整棵目录树（含**墓碑**）：别的设备删掉的东西，本机下次拉树时才知道"它没了"，否则会被当成本地新增又传回去，删了又活。
+- 冲突只可能发生在同一节点被两台设备改：服务端按到达顺序 LWW，客户端收到就覆盖本地；不做字段级合并（合并出错是静默的）。
+- 首次登录会把本机**登录前就有的老文件**自动迁移上去（本地有、云端没有 → 重新入队，父节点先传、内容跟着传）。
+
+### 两个必须记住的坑
+
+**① 配额不能信客户端报的 size。** 客户端在传内容之前会先推一份"猜测的大小"用于列表显示。第一版上传接口拿 `node.size` 算差值，结果第一次上传永远算出负增量，`file_usage` 一直记 0。改成以 **R2 对象真实大小**为准（上传前 `head` 旧对象、删除时 `head` 再退字节）之后才对。这个 bug 只有真的跑过接口才会暴露出来。
+
+**② 换账号必须清本机缓存。** IndexedDB 是按浏览器存的、不按账号。A 退出 B 登录后，A 的文件会被当成"本地孤儿"直接上传进 B 的账号（静默泄漏）。所以 `localStorage` 记一个 `better-tools:files-owner`，主人变了先 `resetFileStore()`；第一次没有标记**不清**，那正好是迁移老文件。
+
+### 分享链接
+
+`POST /api/files/shares` 生成 32 位 hex token，公开地址 `/api/share/{token}`，无需登录。安全上做了三件事：**类型白名单**决定 inline 还是 attachment（HTML / SVG 一律强制下载，避免同源 XSS）；`x-content-type-options: nosniff`；`content-security-policy: default-src 'none'; sandbox`。删除节点会顺带撤销它的分享，链接立即失效。
+
+### 部署前必须先做（不然 deploy 会失败）
+
+1. 建 R2 桶：`npx wrangler r2 bucket create bupt-bettertools-files`（或控制台创建）。
+2. 对线上库执行新表：`npx wrangler d1 execute bupt-bettertools-sync --remote --file=worker/schema.sql`。
+   顺序不能反：先建桶再 push，否则自动构建在 `wrangler deploy` 这一步失败（线上会停在上一版，不会挂，但改动上不去）。
+
+*涉及文件：`worker/index.ts`、`worker/schema.sql`、`worker/r2.ts`、`worker/d1.ts`、`wrangler.jsonc`、`src/lib/fileCloud.ts`、`src/lib/fileSync.ts`、`src/lib/fileStore.ts`、`src/hooks/useFileSync.ts`、`src/modules/FilesModule.tsx`、`src/App.tsx`*
 
 ---
 
